@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.5 - 2026-12-25
+- Fix: The roadmap refresh reuses one pull request instead of leaving a new one open each time a merge fails
+
 ## 0.1.4 - 2026-01-18
 - Fix: Add source reference to AI-generated questions so "View in Source" button works
 
