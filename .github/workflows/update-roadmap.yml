@@ -299,28 +299,32 @@ jobs:
       - name: Create PR for roadmap.json
         if: steps.check-changes.outputs.changed == 'true'
         run: |
-          BRANCH_NAME="chore/update-roadmap-$(date +%Y%m%d-%H%M%S)"
+          # One fixed branch, so a refresh that does not merge is replaced by the
+          # next one instead of leaving another open PR behind.
+          BRANCH_NAME="chore/update-roadmap"
 
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
 
-          # Create and switch to new branch
-          git checkout -b "$BRANCH_NAME"
+          git checkout -B "$BRANCH_NAME"
           git commit -m "chore: update roadmap.json"
-          git push -u origin "$BRANCH_NAME"
+          git push --force -u origin "$BRANCH_NAME"
 
-          # Create PR
-          gh pr create \
-            --title "chore: update roadmap.json" \
-            --body "Automated update of roadmap.json with latest issues and milestones." \
-            --base main \
-            --head "$BRANCH_NAME"
+          if [ -z "$(gh pr list --head "$BRANCH_NAME" --state open --json number -q '.[].number')" ]; then
+            gh pr create \
+              --title "chore: update roadmap.json" \
+              --body "Automated update of roadmap.json with latest issues and milestones." \
+              --base main \
+              --head "$BRANCH_NAME"
+          fi
 
-          # Auto-merge the PR
-          PR_URL=$(gh pr view "$BRANCH_NAME" --json url -q '.url')
-          gh pr merge "$BRANCH_NAME" --squash --auto --delete-branch
-
-          echo "Created and auto-merged PR: $PR_URL"
+          # GitHub can still be working out mergeability right after the push.
+          for attempt in 1 2 3 4 5; do
+            gh pr merge "$BRANCH_NAME" --squash && exit 0
+            sleep 10
+          done
+          echo "::error::The roadmap PR did not merge; the next run will reuse it."
+          exit 1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
