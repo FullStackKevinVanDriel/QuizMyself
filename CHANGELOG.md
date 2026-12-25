@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.6 - 2026-12-25
+- Fix: The browser tests run again, on an Ubuntu version Playwright supports
+
 ## 0.1.5 - 2026-12-25
 - Fix: The roadmap refresh reuses one pull request instead of leaving a new one open each time a merge fails
 

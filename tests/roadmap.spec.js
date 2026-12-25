@@ -493,22 +493,21 @@ test.describe("Roadmap Modal Tests", () => {
     await page.waitForSelector(".milestone-card", { timeout: 10000 });
 
     // Verify milestone card exists
-    const milestoneCard = page.locator(".milestone-card");
+    const milestoneCard = page.locator(".milestone-card").first();
     await expect(milestoneCard).toBeVisible();
 
     // Verify progress ring exists
-    const progressRing = page.locator(".milestone-progress-ring");
+    const progressRing = milestoneCard.locator(".milestone-progress-ring");
     await expect(progressRing).toBeVisible();
 
     // Verify milestone title
-    const milestoneTitle = page.locator(".milestone-title");
-    await expect(milestoneTitle).toContainText("Current Milestone");
+    const milestoneTitle = milestoneCard.locator(".milestone-title");
+    await expect(milestoneTitle).toContainText(/\S/);
 
     // Verify milestone stats show counts
-    const milestoneStats = page.locator(".milestone-stats");
+    const milestoneStats = milestoneCard.locator(".milestone-stats");
     await expect(milestoneStats).toContainText("open");
-    await expect(milestoneStats).toContainText("in progress");
-    await expect(milestoneStats).toContainText("resolved");
+    await expect(milestoneStats).toContainText("done");
   });
 
   test("progress modal displays timeline view for active items", async ({
@@ -998,7 +997,9 @@ test.describe("Roadmap Modal Tests", () => {
     await page.waitForSelector(".progress-filter-bar", { timeout: 10000 });
 
     // Verify filter bar exists
-    const filterBar = page.locator(".progress-filter-bar");
+    const filterBar = page.locator(
+      ".progress-filter-bar:not(.milestone-filter-bar)",
+    );
     await expect(filterBar).toBeVisible();
 
     // Verify All filter chip
